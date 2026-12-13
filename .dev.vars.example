@@ -1,0 +1,4 @@
+# 手元で試すとき（npm run dev）用。.dev.vars という名前でコピーして使う。GitHub には上げない
+ANTHROPIC_API_KEY=sk-ant-ここにキー
+# 手元ではログイン（Access）を通さない
+DEV_NO_AUTH=1

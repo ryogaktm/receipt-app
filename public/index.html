@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レシート帳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1 class="brand">レシート帳</h1>
+  <nav class="tabs" role="tablist">
+    <button class="tab is-active" data-view="calendar">カレンダー</button>
+    <button class="tab" data-view="list">レシート一覧</button>
+    <button class="tab" data-view="items">よく買うもの</button>
+    <button class="tab" data-view="import">取り込み</button>
+  </nav>
+  <button class="btn btn-primary" id="btn-add">手動で登録</button>
+</header>
+
+<main>
+  <!-- カレンダー -->
+  <section class="view is-active" id="view-calendar">
+    <div class="cal-layout">
+      <div class="cal-main">
+        <div class="cal-head">
+          <button class="btn-icon" id="cal-prev" aria-label="前の月">‹</button>
+          <h2 id="cal-title"></h2>
+          <button class="btn-icon" id="cal-next" aria-label="次の月">›</button>
+          <button class="btn btn-ghost" id="cal-today">今月</button>
+          <p class="cal-month-total">月の合計 <strong id="cal-month-total">¥0</strong>
+            <span class="kcal-sub" id="cal-month-kcal"></span></p>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <aside class="day-panel" id="day-panel">
+        <p class="empty">日付を選ぶと、その日の内訳が表示されます。</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- レシート一覧 -->
+  <section class="view" id="view-list">
+    <div class="filters">
+      <label>期間 <span class="range"><input type="date" id="list-from"> 〜 <input type="date" id="list-to"></span></label>
+      <label>表示
+        <select id="list-show">
+          <option value="">すべて</option>
+          <option value="review">要確認のみ</option>
+          <option value="unread">その他（読み取れなかった書類）のみ</option>
+        </select>
+      </label>
+      <label>並び順
+        <select id="list-order"><option value="desc">新しい順</option><option value="asc">古い順</option></select>
+      </label>
+      <label class="grow">検索 <input type="search" id="list-q" placeholder="店名・品名"></label>
+    </div>
+    <p class="summary-line" id="list-summary"></p>
+    <div id="list-body"></div>
+  </section>
+
+  <!-- よく買うもの -->
+  <section class="view" id="view-items">
+    <div class="filters">
+      <div class="presets" id="item-presets">
+        <button data-preset="month">今月</button>
+        <button data-preset="last">先月</button>
+        <button data-preset="3m">3か月</button>
+        <button data-preset="year">今年</button>
+        <button data-preset="all" class="is-active">全期間</button>
+      </div>
+      <label>期間 <span class="range"><input type="date" id="item-from"> 〜 <input type="date" id="item-to"></span></label>
+      <label class="grow">検索 <input type="search" id="item-q" placeholder="品名"></label>
+    </div>
+    <div class="chips" id="item-cats"></div>
+    <div class="stat-row" id="item-stats"></div>
+    <div id="item-body"></div>
+  </section>
+
+  <!-- 取り込み -->
+  <section class="view" id="view-import">
+    <div class="import-box">
+      <p class="warn" id="imp-key" hidden>ANTHROPIC_API_KEY が設定されていないため、読み取りができません（README の手順でシークレットに登録してください）。</p>
+
+      <h3>1. レシートを入れる</h3>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-describedby="drop-help">
+        <p class="drop-main">ここにレシートの画像・Word をドラッグ</p>
+        <p class="muted" id="drop-help">または <label class="link" for="file-input">ファイルを選ぶ</label>（スマホは写真を選べます）。JPEG・PNG・WebP・Word（.docx）に対応。</p>
+        <input type="file" id="file-input" multiple accept="image/jpeg,image/png,image/webp,image/heic,.heic,.docx" class="sr-only">
+      </div>
+      <p id="upload-status" role="status" aria-live="polite"></p>
+      <p class="muted">NAS の Cloud Sync などで R2 の <code>inbox/</code> に送ったファイルも、ここに入れたものと同じように取り込めます。</p>
+
+      <h3>2. 読み取る</h3>
+      <fieldset class="modes" id="imp-modes">
+        <legend>読み取り方</legend>
+        <label class="check"><input type="radio" name="imp-mode" value="batch" checked>
+          <span><strong>まとめて読み取る（半額）</strong><br>
+          <span class="muted" id="mode-batch-help">Batch API で送ります。結果は数分〜数時間後に届くので、「結果を確認」で取り込みます。</span></span></label>
+        <label class="check"><input type="radio" name="imp-mode" value="now">
+          <span><strong>すぐ読み取る（通常料金）</strong><br>
+          <span class="muted">1枚ずつその場で読み取り、結果をすぐ確認できます。</span></span></label>
+      </fieldset>
+      <p class="muted">Word（.docx）は、中の文字をAIがレシートに整理します（合計が合わないものには「要確認」が付きます）。レシートでないものや読み取れなかったものは、捨てずに一覧の「その他」に残します。</p>
+      <p class="muted" id="imp-keep"></p>
+      <div class="import-actions">
+        <button class="btn btn-ghost" id="imp-scan">取り込み待ちを確認</button>
+        <button class="btn btn-primary" id="imp-run" disabled>読み取りを開始</button>
+        <button class="btn btn-ghost" id="imp-stop" hidden>止める</button>
+      </div>
+      <p id="imp-status" role="status" aria-live="polite"></p>
+      <ol class="imp-log" id="imp-log"></ol>
+
+      <div class="batch-box" id="batch-box" hidden>
+        <h3>まとめて読み取りの進み具合</h3>
+        <div id="batch-list"></div>
+        <button class="btn btn-ghost" id="batch-check">結果を確認</button>
+      </div>
+
+      <div class="kcal-box">
+        <h3>品目の整理</h3>
+        <p class="muted">一般名・カテゴリ・カロリーは、過去に出てきた品名ならそのまま流用し、初めての品名だけ文字だけの安い呼び出しで補います。取り込みの後に自動で実行されます。</p>
+        <p id="kcal-status"></p>
+        <button class="btn btn-ghost" id="kcal-run" disabled>未整理の品目を整理する</button>
+      </div>
+      <p class="muted" id="imp-usage"></p>
+    </div>
+  </section>
+</main>
+
+<!-- 登録・編集 -->
+<dialog id="editor">
+  <form method="dialog" id="editor-form">
+    <div class="ed-layout">
+      <div class="ed-image" id="ed-image" hidden></div>
+      <div class="ed-fields">
+        <h2 id="ed-title">手動で登録</h2>
+        <div class="ed-row">
+          <label>日付 <input type="date" id="ed-date" required></label>
+          <label>時刻 <input type="time" id="ed-time"></label>
+          <label class="grow">店名 <input type="text" id="ed-store"></label>
+        </div>
+        <table class="ed-items">
+          <thead><tr><th>品名</th><th>カテゴリ</th><th>数量</th><th>単価</th><th>金額</th><th>kcal（1個）</th><th></th></tr></thead>
+          <tbody id="ed-items"></tbody>
+        </table>
+        <button type="button" class="btn btn-ghost" id="ed-add-row">品目を追加</button>
+        <div class="ed-total">
+          <label>合計（税込） <input type="number" id="ed-total"></label>
+          <button type="button" class="link" id="ed-sum">品目の合計を入れる</button>
+          <span class="ed-kcal" id="ed-kcal"></span>
+        </div>
+        <p class="warn" id="ed-error" hidden></p>
+        <div class="ed-actions">
+          <button type="button" class="btn btn-ghost" id="ed-cancel">閉じる</button>
+          <button type="button" class="btn btn-primary" id="ed-save">保存する</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</dialog>
+<datalist id="name-list"></datalist>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

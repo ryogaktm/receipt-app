@@ -1,0 +1,37 @@
+{
+  // レシート帳（Cloudflare 版）の設定
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "receipt-app",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+
+  // 画面（public/ の中身）
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+
+  // データベース（D1）と、画像の置き場所（R2）。README の手順で作って、database_id を書き換える
+  "d1_databases": [
+    { "binding": "DB", "database_name": "receipt-db", "database_id": "ここにD1のIDを貼る" }
+  ],
+  "r2_buckets": [
+    { "binding": "BUCKET", "bucket_name": "receipt-files" }
+  ],
+
+  // 毎日 3:00（日本時間）に、古い画像を自動で削除
+  "triggers": { "crons": ["0 18 * * *"] },
+
+  "vars": {
+    // ログイン（Cloudflare Access）。README の手順で調べた値を入れる
+    "ACCESS_TEAM_DOMAIN": "",          // 例: yourname.cloudflareaccess.com
+    "ACCESS_AUD": "",                  // Access のアプリの「Application Audience (AUD) Tag」
+
+    "CLAUDE_MODEL": "claude-haiku-4-5-20251001",
+    "IMAGE_KEEP_DAYS": "90",           // 読み取り済みの画像を残す日数（0 = 削除しない）
+    "IMAGE_MAX_SIDE": "1200",          // 1枚で読むときの画像の長辺（px）
+    "RECEIPTS_PER_IMAGE": "4",         // まとめて読み取りで、1枚の画像に並べる最大枚数（1 = まとめない）
+    "GROUP_CELL_WIDTH": "380",         // まとめるときのレシート1枚の幅（読み直しが多ければ 460 など）
+    "PRICE_IN_PER_MTOK": "1",          // 料金の目安の計算用（USD / 100万トークン）
+    "PRICE_OUT_PER_MTOK": "5",
+    "USD_JPY": "150"
+  }
+  // ANTHROPIC_API_KEY はここに書かない（シークレットとして登録する。README 参照）
+}
