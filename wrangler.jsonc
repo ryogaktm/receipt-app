@@ -21,8 +21,8 @@
 
   "vars": {
     // ログイン（Cloudflare Access）。README の手順で調べた値を入れる
-    "ACCESS_TEAM_DOMAIN": "",          // 例: yourname.cloudflareaccess.com
-    "ACCESS_AUD": "",                  // Access のアプリの「Application Audience (AUD) Tag」
+    "ACCESS_TEAM_DOMAIN": "floral-night-8f1d.cloudflareaccess.com",          // 例: yourname.cloudflareaccess.com
+    "ACCESS_AUD": "22bb210613c3c359c895d040baf3c4ae37fc72bf5daff58aa638336ebb0bdfd8",                  // Access のアプリの「Application Audience (AUD) Tag」
 
     "CLAUDE_MODEL": "claude-haiku-4-5-20251001",
     "IMAGE_KEEP_DAYS": "90",           // 読み取り済みの画像を残す日数（0 = 削除しない）
