@@ -10,7 +10,7 @@
 
   // データベース（D1）と、画像の置き場所（R2）。README の手順で作って、database_id を書き換える
   "d1_databases": [
-    { "binding": "DB", "database_name": "receipt-db", "database_id": "ここにD1のIDを貼る" }
+    { "binding": "DB", "database_name": "receipt-db", "database_id": "4de125c4-bc0d-4f54-9b08-d1da04156d36" }
   ],
   "r2_buckets": [
     { "binding": "BUCKET", "bucket_name": "receipt-files" }
