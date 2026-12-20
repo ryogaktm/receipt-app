@@ -45,6 +45,9 @@ if not exist "%SRC%\" (
   exit /b 1
 )
 > "%~dp0sync-folder.txt" echo %SRC%
+if not exist "%~dp0sync-since.txt" powershell -NoProfile -Command "(Get-Date).ToString('yyyy-MM-dd HH:mm:ss')" > "%~dp0sync-since.txt"
+set /p SINCE=<"%~dp0sync-since.txt"
+echo     Only files saved after %SINCE% are sent. Existing files are not sent.
 echo.
 echo [3/3] Run every 10 minutes in the background
 schtasks /create /tn "ReceiptSync" /tr "wscript.exe \"%~dp0sync-hidden.vbs\"" /sc minute /mo 10 /f >nul
@@ -56,5 +59,5 @@ if errorlevel 1 (
 call "%~dp0sync-receipts.bat"
 echo.
 echo Done. New receipts in the folder are sent every 10 minutes.
-echo Sent files are moved to the "sent" folder inside it. Log: sync.log
+echo Files in the folder are only copied, never moved or deleted. Log: sync.log
 pause
