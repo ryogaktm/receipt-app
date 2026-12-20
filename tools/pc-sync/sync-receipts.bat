@@ -1,6 +1,7 @@
 @echo off
 rem Send new receipt files to R2 inbox/. Files go: folder -> outbox -> (upload) -> sent
 cd /d "%~dp0"
+set "PATH=%PATH%;%LOCALAPPDATA%\Microsoft\WinGet\Links"
 set /p SRC=<"%~dp0sync-folder.txt"
 set FILTER=--include "*.{jpg,jpeg,JPG,JPEG,png,PNG,webp,WEBP,docx,DOCX}" --max-depth 1
 set LOG=--log-file "%~dp0sync.log" --log-level INFO
