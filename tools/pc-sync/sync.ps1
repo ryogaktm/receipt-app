@@ -12,8 +12,11 @@ if (Test-Path $sentFile) { Get-Content $sentFile -Encoding UTF8 | ForEach-Object
 $types = @{ '.jpg'='image/jpeg'; '.jpeg'='image/jpeg'; '.png'='image/png'; '.webp'='image/webp';
             '.docx'='application/vnd.openxmlformats-officedocument.wordprocessingml.document' }
 $limit = (Get-Date).AddMinutes(-1)   # wait until the scanner has finished writing
+# Receipts only: date-named scans (20261010.jpg, 20261010_003.jpg, 20261114.docx) or names with "ryoshu" (receipt).
+# Titled documents (medicine sheets, reports, etc.) are skipped.
+$namePattern = '^\d{8}(_\d{3})?(_\u9818\u53CE(_\d{3})?)?\.[a-z]+$'
 $files = Get-ChildItem -LiteralPath $src -File | Where-Object {
-  $types.ContainsKey($_.Extension.ToLower()) -and $_.LastWriteTime -gt $since -and
+  $types.ContainsKey($_.Extension.ToLower()) -and $_.Name -match $namePattern -and $_.LastWriteTime -gt $since -and
   $_.LastWriteTime -lt $limit -and -not $sent.ContainsKey($_.Name) } | Sort-Object LastWriteTime
 if (-not $files) { exit 0 }
 
